@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>ChapeoYa</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2d7a3e">
+<meta name="description" content="Contrate a un chapeador de última hora en su zona.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ChapeoYa">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Figtree:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#eef2e8;--surface:#fff;--surface-2:#f6f8f3;--ink:#17301f;--muted:#5a6d5f;--line:#d3dccb;
+  --green:#2d7a3e;--green-d:#1d5a2b;--green-soft:#dcebd9;--sun:#f4c63d;--on-green:#fff;--err:#b3261e;
+  --r:16px;--r-sm:12px;--shadow:0 1px 2px rgba(23,48,31,.06),0 4px 14px rgba(23,48,31,.06);
+  --nav-h:68px;--safe-b:env(safe-area-inset-bottom,0px);--safe-t:env(safe-area-inset-top,0px);
+  color-scheme:light}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#0f1812;--surface:#17251b;--surface-2:#1c2d21;--ink:#e8f0e4;--muted:#9fb3a4;--line:#2b3d30;
+  --green:#5fb872;--green-d:#8ad39a;--green-soft:#22402a;--on-green:#0d1b11;--err:#ff8a80;
+  --shadow:0 1px 2px rgba(0,0,0,.3);color-scheme:dark}}
+*{box-sizing:border-box}
+html{scroll-padding-top:calc(80px + var(--safe-t));-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important;animation:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 Figtree,system-ui,sans-serif;-webkit-tap-highlight-color:transparent;min-height:100dvh}
+img{max-width:100%}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+
+/* ---------- Encabezado ---------- */
+header{background:repeating-linear-gradient(90deg,#2d7a3e 0 38px,#37894a 38px 76px);color:#fff;padding-top:var(--safe-t)}
+.hin{max-width:1120px;margin:0 auto;padding:12px 16px}
+.hbar{display:flex;align-items:center;gap:8px;min-height:44px}
+.brand{display:flex;align-items:center;gap:10px;flex:1;margin:0;font:800 20px "Bricolage Grotesque",sans-serif;letter-spacing:-.01em}
+.brand img{width:34px;height:34px;border-radius:10px;box-shadow:0 0 0 2px rgba(255,255,255,.35)}
+.hb{position:relative;display:inline-flex;align-items:center;gap:6px;min-height:40px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.45);color:#fff;border-radius:999px;padding:6px 14px;font:700 14px Figtree,sans-serif;cursor:pointer;transition:background .15s}
+.hb:hover{background:rgba(255,255,255,.28)}
+.hb svg{width:18px;height:18px;flex:none}
+.hb .badge{position:absolute;top:-6px;right:-6px;margin:0;box-shadow:0 0 0 2px #2d7a3e}
+.hero{padding:18px 0 8px}
+h1{font:800 clamp(26px,6vw,44px)/1.08 "Bricolage Grotesque",sans-serif;margin:0;max-width:18ch;letter-spacing:-.02em}
+.hero p{margin:10px 0 0;opacity:.92;max-width:44ch;font-size:clamp(15px,2.2vw,18px)}
+/* Dentro de la app el encabezado se vuelve compacto y deja más espacio al contenido */
+body:has(#tabs:not([hidden])) .hero{display:none}
+
+/* ---------- Contenedor ---------- */
+.wrap{max-width:1120px;margin:0 auto;padding:16px 16px calc(var(--nav-h) + 32px + var(--safe-b))}
+.narrow{max-width:520px;margin-inline:auto}
+h2{font:800 20px/1.2 "Bricolage Grotesque",sans-serif;margin:24px 0 10px;letter-spacing:-.01em}
+.sec-h{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:12px;box-shadow:var(--shadow)}
+.card>b:first-child{font-size:17px}
+.card>b:first-child+p{margin-top:2px}
+#boot{text-align:center;padding:40px 0}
+
+/* ---------- Pestañas: barra inferior en celular ---------- */
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:15;display:flex;gap:4px;padding:6px 8px calc(6px + var(--safe-b));background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line)}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:56px;padding:4px;border:0;background:transparent;color:var(--muted);font:700 12px Figtree,sans-serif;cursor:pointer;border-radius:12px}
+.tab .ti{position:relative;display:grid;place-items:center;width:56px;height:30px;border-radius:999px;transition:background .2s}
+.tab svg{width:22px;height:22px}
+.tab .badge{position:absolute;top:-4px;right:4px;margin:0}
+.tab[aria-selected=true]{color:var(--green-d)}
+.tab[aria-selected=true] .ti{background:var(--green-soft)}
+
+.badge{display:inline-block;min-width:20px;height:20px;line-height:20px;padding:0 6px;margin-left:4px;border-radius:999px;background:var(--sun);color:#17301f;font-size:12px;font-weight:800;text-align:center}
+
+/* ---------- Formularios ---------- */
+label{display:block;font-weight:700;margin:0 0 6px}
+label.sub{font-weight:500;margin-top:10px;font-size:15px}
+.f{margin-bottom:16px}
+.f:last-child{margin-bottom:0}
+input[type=number],input[type=text],input[type=tel],input[type=email],input[type=password],textarea,select{width:100%;min-height:48px;font:inherit;font-size:16px;padding:12px 14px;border:1.5px solid var(--line);border-radius:var(--r-sm);background:var(--surface-2);color:var(--ink);transition:border-color .15s,box-shadow .15s}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--green);box-shadow:0 0 0 4px color-mix(in srgb,var(--green) 22%,transparent);background:var(--surface)}
+select{appearance:none;-webkit-appearance:none;padding-right:40px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235a6d5f' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;background-size:18px}
+textarea{min-height:96px;resize:vertical}
+::placeholder{color:var(--muted);opacity:.75}
+.hint{color:var(--muted);font-size:14px;margin:6px 0 0}
+.err{color:var(--err);font-weight:700;margin:6px 0 0}
+.err:empty{display:none}
+.err:not(:empty){margin-bottom:10px}
+.step{display:flex;align-items:center;gap:10px;font:800 17px "Bricolage Grotesque",sans-serif;margin:0 0 14px}
+.step i{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--green);color:var(--on-green);font-style:normal;font-size:14px;flex:none}
+h2.step{font-size:20px;margin:24px 0 10px}
+.grid-2{display:grid;gap:16px}
+.grid-2>.f{margin:0}
+.sep{border:0;border-top:1px dashed var(--line);margin:18px 0}
+
+/* ---------- Botones ---------- */
+.btn{position:relative;width:100%;min-height:50px;padding:13px 16px;border:0;border-radius:var(--r-sm);background:var(--green);color:var(--on-green);font:700 16px Figtree,sans-serif;cursor:pointer;text-align:center;text-decoration:none;display:flex;align-items:center;justify-content:center;gap:8px;transition:background .15s,transform .08s}
+.btn:hover{background:var(--green-d)}
+@media (prefers-color-scheme:dark){.btn:hover{background:#4ea862}}
+.btn:active{transform:scale(.98)}
+.btn:disabled{opacity:.7;cursor:wait}
+.btn:disabled::after{content:"";width:16px;height:16px;border:2.5px solid currentColor;border-right-color:transparent;border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn.ghost:hover{background:var(--surface-2);border-color:var(--green)}
+a.btn[href*="wa.me"]::before{content:"";width:18px;height:18px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3a.5.5 0 0 0 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.6 2.6 0 0 0 1.7-1.2 2.1 2.1 0 0 0 .1-1.2c0-.1-.2-.2-.4-.3Z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3a.5.5 0 0 0 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.6 2.6 0 0 0 1.7-1.2 2.1 2.1 0 0 0 .1-1.2c0-.1-.2-.2-.4-.3Z'/%3E%3C/svg%3E") center/contain no-repeat}
+.acts{display:flex;gap:8px;margin-top:12px}
+.acts .btn{flex:1}
+.link{background:none;border:0;padding:8px 0;min-height:40px;color:var(--green-d);font:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+
+/* ---------- Chips y opciones ---------- */
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.chips:last-child{margin-bottom:0}
+.chip{min-height:44px;padding:9px 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-weight:700;font-size:15px;cursor:pointer;transition:background .15s,border-color .15s,color .15s}
+.chip:hover{border-color:var(--green)}
+.chip[aria-pressed=true]{background:var(--green);color:var(--on-green);border-color:var(--green)}
+.chip[aria-pressed=true]::before{content:"✓ "}
+.chip:disabled{opacity:.55;border-style:dashed;cursor:not-allowed;background:transparent}
+.chip:disabled::after{display:none}
+.chip.slot{border-color:var(--green);color:var(--green-d);font-variant-numeric:tabular-nums}
+.chip.slot:hover{background:var(--sun);border-color:var(--sun);color:#17301f}
+.opts{display:grid;gap:8px}
+.opt{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;min-height:56px;padding:12px 14px 12px 46px;position:relative;text-align:left;border:1.5px solid var(--line);border-radius:var(--r-sm);background:var(--surface);color:var(--ink);font:inherit;cursor:pointer;transition:border-color .15s,background .15s}
+.opt::before{content:"";position:absolute;left:14px;top:14px;width:20px;height:20px;border-radius:50%;border:2px solid var(--line);background:var(--surface)}
+.opt span{font-size:14px;color:var(--muted)}
+.opt:hover{border-color:var(--green)}
+.opt[aria-pressed=true]{border-color:var(--green);background:var(--green-soft)}
+.opt[aria-pressed=true]::before{border-color:var(--green);background:radial-gradient(circle,var(--green) 0 5px,var(--surface) 6px)}
+.opt[aria-pressed=true] span{color:var(--ink)}
+
+.up{display:flex;align-items:center;justify-content:center;gap:10px;min-height:64px;padding:14px;border:2px dashed var(--green);border-radius:var(--r-sm);color:var(--green-d);background:color-mix(in srgb,var(--green-soft) 50%,transparent);font-weight:700;cursor:pointer;margin-bottom:10px;text-align:center;transition:background .15s}
+.up::before{content:"";width:24px;height:24px;flex:none;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8h3l2-3h6l2 3h3v11H4z'/%3E%3Ccircle cx='12' cy='13' r='3.5'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8h3l2-3h6l2 3h3v11H4z'/%3E%3Ccircle cx='12' cy='13' r='3.5'/%3E%3C/svg%3E") center/contain no-repeat}
+.up:hover{background:var(--green-soft)}
+.up.ok{border-style:solid;background:var(--green);color:var(--on-green)}
+
+/* ---------- Tarjetas de contenido ---------- */
+.top{display:flex;gap:12px;align-items:center}
+.top>div:nth-child(2){min-width:0}
+.av{width:48px;height:48px;border-radius:50%;background:var(--sun);color:#17301f;display:grid;place-items:center;font:800 17px "Bricolage Grotesque",sans-serif;flex:none}
+.name{font-weight:700;font-size:18px;margin:0}
+.meta{color:var(--muted);font-size:14px;margin:0}
+.price{margin-left:auto;text-align:right;font:800 20px "Bricolage Grotesque",sans-serif;line-height:1.1;white-space:nowrap}
+.price small{display:block;font:500 12px Figtree,sans-serif;color:var(--muted)}
+.est{font-weight:700;color:var(--green-d);margin:10px 0;padding:10px 12px;border-radius:var(--r-sm);background:var(--green-soft)}
+.dr{font-weight:700;margin:12px 0 8px}
+.req{display:flex;gap:12px;align-items:flex-start}
+.req>div{min-width:0;overflow-wrap:anywhere}
+.req img,.ced{width:84px;height:84px;object-fit:cover;border-radius:var(--r-sm);flex:none;background:var(--line)}
+.ced{width:100%;height:auto;min-height:60px;max-height:280px;object-fit:contain;margin:10px 0}
+.tot{font:800 20px "Bricolage Grotesque",sans-serif;margin:10px 0 6px}
+.done{color:var(--green-d);font-weight:700;margin:10px 0 0}
+.no{color:var(--err);font-weight:700;margin:10px 0 0}
+.empty{color:var(--muted);text-align:center;padding:24px 12px;margin:0 0 12px;border:1.5px dashed var(--line);border-radius:var(--r)}
+.banner{background:var(--sun);color:#17301f;font-weight:700;padding:12px 14px;border-radius:var(--r-sm);margin-bottom:12px}
+.hello .link{margin-left:4px}
+.toast{position:fixed;left:50%;bottom:calc(var(--nav-h) + 16px + var(--safe-b));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:999px;font-weight:700;display:none;z-index:30;width:max-content;max-width:min(92vw,480px);text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.2)}
+.toast.on{display:block;animation:pop .2s ease-out}
+@keyframes pop{from{opacity:0;transform:translate(-50%,8px)}}
+.av-item{border-bottom:1px solid var(--line);padding:12px 0}
+.av-item:first-child{padding-top:0}
+.av-item:last-child{border-bottom:0;padding-bottom:0}
+.av-item.new b::before{content:"● ";color:var(--green)}
+.inst{display:flex;gap:12px;align-items:flex-start;border-color:var(--green);background:var(--green-soft)}
+.inst img{width:44px;height:44px;border-radius:12px;flex:none}
+[hidden]{display:none!important}
+
+/* ---------- Pantallas medianas y grandes ---------- */
+@media (min-width:760px){
+  :root{--nav-h:0px}
+  .wrap{padding-top:20px;padding-bottom:calc(48px + var(--safe-b))}
+  .hero{padding:32px 0 20px}
+  .tabs{position:sticky;top:0;left:auto;right:auto;bottom:auto;margin:0 0 8px;padding:10px 0;background:var(--bg);border:0;backdrop-filter:none;-webkit-backdrop-filter:none;gap:8px}
+  .tab{flex:0 0 auto;flex-direction:row;gap:8px;min-height:44px;padding:8px 18px 8px 12px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font-size:15px;border-radius:999px}
+  .tab .ti{width:auto;height:auto;background:none!important}
+  .tab .ti .badge{position:absolute;top:-9px;left:-12px;right:auto}
+  .tab:hover{border-color:var(--green)}
+  .tab[aria-selected=true]{background:var(--green);color:var(--on-green);border-color:var(--green)}
+  .opts{grid-template-columns:1fr 1fr}
+  .toast{bottom:calc(24px + var(--safe-b))}
+  .grid-2{grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+  .grid-2>.card{margin-bottom:0}
+  #a-pend,#a-ok,#a-pay,#a-zon{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;align-items:start}
+  #a-pend>*,#a-ok>*,#a-pay>*,#a-zon>.card{margin:0}
+  #a-zon>p.meta{grid-column:1/-1}
+}
+@media (min-width:980px){
+  .cols{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:28px;align-items:start}
+  .cols>.side{position:sticky;top:76px;max-height:calc(100dvh - 92px);overflow:auto;padding:2px;margin:-2px;scrollbar-width:thin}
+  .cols>*>h2:first-child,.cols>*>.card:first-child{margin-top:0}
+  .cols.soc{grid-template-columns:minmax(0,6fr) minmax(0,5fr)}
+  .cols.soc>.side{grid-column:2;grid-row:1}
+  .cols.soc>.main{grid-column:1;grid-row:1}
+  #soc-body>.card{max-width:520px;margin-inline:auto}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="hin">
+    <div class="hbar">
+      <p class="brand"><img src="icon-192.png" alt="" width="34" height="34">ChapeoYa</p>
+      <button class="hb" id="bell" data-act="avisos" aria-label="Avisos" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><span>Avisos</span><span class="badge" id="bn" hidden></span></button>
+      <button class="hb" id="out" data-act="salir" hidden>Salir</button>
+    </div>
+    <div class="hero">
+      <h1>El césped lo corta otro. Usted, a la carne asada.</h1>
+      <p>Encuentre un chapeador de confianza en su zona, vea el precio antes de pedir y reserve en minutos.</p>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+<p class="hint" id="boot" role="status">Cargando…</p>
+
+<section id="v-auth" class="narrow" hidden>
+  <div class="card">
+    <h2 id="au-t" style="margin-top:0">Entrar</h2>
+    <div class="f" id="au-nw" hidden><label for="au-n">Su nombre</label><input id="au-n" type="text" autocomplete="name"></div>
+    <div class="f"><label for="au-e">Correo</label><input id="au-e" type="email" autocomplete="email" inputmode="email" autocapitalize="none" placeholder="usted@correo.com"></div>
+    <div class="f"><label for="au-p">Contraseña</label><input id="au-p" type="password" autocomplete="current-password"><p class="hint" id="au-h" hidden>Mínimo 8 caracteres.</p></div>
+    <p class="err" id="au-err" role="alert"></p>
+    <button class="btn" id="au-go" data-act="auth-go">Entrar</button>
+    <p style="text-align:center;margin:10px 0 0"><button class="link" id="au-sw" data-act="auth-sw">Soy nuevo: crear cuenta</button></p>
+  </div>
+</section>
+
+<div class="tabs" role="tablist" id="tabs" aria-label="Secciones" hidden>
+  <button class="tab" role="tab" data-act="tab" data-t="cli" aria-selected="true"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg></span>Cliente</button>
+  <button class="tab" role="tab" data-act="tab" data-t="soc" aria-selected="false"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 21h20"/><path d="M5 21c0-4 1-7 3-9M9 21c0-5 1-9 4-12M14 21c0-4 1-7 4-9M19 21c0-3 .5-5 2-6"/></svg><span class="badge" id="bsoc" hidden></span></span>Socio</button>
+  <button class="tab" role="tab" data-act="tab" data-t="adm" aria-selected="false" id="tadm" hidden><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg><span class="badge" id="badm" hidden></span></span>Admin</button>
+</div>
+
+<div class="card inst" id="inst" hidden><img src="icon-192.png" alt=""><div><b>Instale ChapeoYa en su celular</b><p class="meta" style="margin:4px 0 0" id="inst-t"></p><button class="link" data-act="inst-x">Ahora no</button></div></div>
+
+<section id="v-avi" class="narrow" hidden>
+  <h2>Avisos</h2>
+  <div class="card" id="avi-list"></div>
+  <button class="btn ghost" data-act="leidos">Marcar todo como leído</button>
+</section>
+
+<section id="v-cli" hidden>
+  <div id="cli-onb" class="narrow" hidden>
+    <h2>Cree su perfil</h2>
+    <p class="hint" style="margin:-4px 0 12px">Solo una vez. Así el chapeador sabe a dónde llegar.</p>
+    <div class="card">
+      <div class="f"><label for="o-n">Nombre</label><input id="o-n" type="text" autocomplete="name"></div>
+      <div class="f"><label for="o-t">Celular</label><input id="o-t" type="tel" inputmode="tel" placeholder="8888 8888" autocomplete="tel"></div>
+      <div class="f"><label for="o-z">Su zona</label><select id="o-z"></select></div>
+      <div class="f"><label for="o-s">Señas de la casa</label><input id="o-s" type="text" placeholder="Ej: portón verde, 200 m del parque"></div>
+      <p class="err" id="o-e" role="alert"></p>
+      <button class="btn" id="o-go" data-act="perfil-go">Guardar mi perfil</button>
+    </div>
+  </div>
+  <div id="cli-main" class="cols" hidden>
+    <div class="side">
+      <div class="card hello" id="hello"></div>
+      <div class="card">
+        <p class="step"><i>1</i>Su césped</p>
+        <div class="grid-2">
+          <div class="f"><label for="c-z">Zona</label><select id="c-z"></select></div>
+          <div class="f"><label for="c-b">Barrio</label><input id="c-b" type="text" placeholder="Ej: La Suiza" autocomplete="off"></div>
+        </div>
+        <div class="f" style="margin-top:16px"><label for="c-m">¿Cuántos m² de césped tiene?</label><input id="c-m" type="number" inputmode="numeric" min="10" placeholder="Ej: 250"><p class="hint">Un lote típico de casa tiene entre 100 y 300 m².</p></div>
+        <div class="f"><label>¿Qué tipo de trabajo es?</label><div class="opts" id="c-tp"></div></div>
+        <label class="up" id="c-fl" for="c-f">Adjuntar foto del césped</label><input id="c-f" type="file" accept="image/*" hidden>
+        <hr class="sep">
+        <p class="step"><i>2</i>¿Cuándo lo necesita?</p>
+        <div class="chips" id="c-dia"></div><div class="chips" id="c-fr"></div>
+        <p class="err" id="c-e" role="alert"></p>
+      </div>
+    </div>
+    <div class="main">
+      <h2 class="step"><i>3</i>Elija quién viene</h2>
+      <p class="hint" style="margin:-6px 0 12px">Toque una hora para hacer el pedido. La comisión por SINPE se paga cuando el chapeador acepte.</p>
+      <div id="lista" aria-live="polite"></div>
+      <div class="card"><b>¿No ve a nadie o ninguna hora le sirve?</b><p class="meta" style="margin:4px 0 12px">Deje su solicitud y avisamos de inmediato a los chapeadores de su zona. Le respondemos en unas <span id="esp">2</span> horas. Usamos el día y la franja que eligió. No paga nada hasta que un chapeador acepte.</p><button class="btn ghost" id="a-go" data-act="abierta">Dejar mi solicitud</button></div>
+      <h2>Mis pedidos</h2>
+      <div id="mis"></div>
+    </div>
+  </div>
+</section>
+
+<section id="v-soc" hidden>
+  <div id="soc-reg" class="narrow" hidden>
+    <h2>Súmese como chapeador</h2>
+    <p class="hint" style="margin:-4px 0 12px">Reciba trabajos en su zona y cobre en efectivo. Revisamos su solicitud y le avisamos.</p>
+    <div class="card">
+      <div class="f"><label for="s-n">Nombre completo</label><input id="s-n" type="text" autocomplete="name"></div>
+      <div class="f"><label for="s-t">Celular</label><input id="s-t" type="tel" inputmode="tel" placeholder="8888 8888"></div>
+      <div class="f"><label>Zonas donde corta</label><div class="chips" id="s-z"></div></div>
+      <div class="f"><label>¿Cuándo suele estar libre?</label><div class="chips" id="s-tu"></div><p class="hint">Después ajusta hora por hora en su panel.</p></div>
+      <div class="f"><label>Sus precios por m² (₡)</label>
+        <label class="sub" for="s-pb">Césped bajo, mantenimiento normal (sugerido ₡150 a ₡250)</label><input id="s-pb" type="number" inputmode="numeric" min="50" max="1500" value="200">
+        <label class="sub" for="s-pa">Césped alto, necesita más trabajo (sugerido ₡250 a ₡400)</label><input id="s-pa" type="number" inputmode="numeric" min="50" max="1500" value="325">
+        <label class="sub" for="s-pm">Lote con maleza abundante (sugerido ₡350 a ₡600)</label><input id="s-pm" type="number" inputmode="numeric" min="50" max="1500" value="475">
+        <p class="hint">El terreno complicado o con pendiente se cotiza aparte con el cliente.</p></div>
+      <div class="f"><label for="s-q">Equipo que lleva</label><input id="s-q" type="text" placeholder="Ej: chapeadora de motor, rastrillo, bolsas"></div>
+      <div class="f"><label for="s-a">Cuéntele al cliente de usted</label><textarea id="s-a" placeholder="Años de experiencia, si recoge el zacate, etc."></textarea></div>
+      <label class="up" id="s-cl" for="s-c">Foto de la cédula</label><input id="s-c" type="file" accept="image/*" hidden>
+      <p class="hint" style="margin:-2px 0 14px">Solo la ve el administrador. Durante las pruebas, use una foto de ejemplo y no una cédula real.</p>
+      <p class="err" id="s-e" role="alert"></p>
+      <button class="btn" id="s-go" data-act="socio-go">Enviar para aprobación</button>
+    </div>
+  </div>
+  <div id="soc-body" hidden></div>
+</section>
+
+<section id="v-adm" hidden>
+  <div class="cols">
+    <div class="main">
+      <h2>Pagos por verificar</h2><div id="a-pay"></div>
+      <h2>Solicitudes sin chapeador</h2><div id="a-open"></div>
+    </div>
+    <div class="side">
+      <h2>Mi cobro</h2>
+      <div class="card">
+        <div class="grid-2">
+          <div class="f"><label for="g-pct">Mi comisión (%)</label><input id="g-pct" type="number" min="0" max="50" step="0.5"></div>
+          <div class="f"><label for="g-sin">Mi número SINPE Móvil</label><input id="g-sin" type="tel" inputmode="tel"></div>
+        </div>
+        <div class="f" style="margin-top:16px"><label for="g-nom">Nombre que sale en el SINPE</label><input id="g-nom" type="text"></div>
+        <div class="f"><label for="g-zon">Cantones disponibles</label><input id="g-zon" type="text"><p class="hint">Sepárelos con comas.</p></div>
+        <div class="f"><label for="g-resp">Minutos para que un socio responda</label><input id="g-resp" type="number" min="5" max="240"><p class="hint">Si no responde a una solicitud directa en ese tiempo, se abre a los demás socios de la zona.</p></div>
+        <div class="f"><label for="g-esp">Horas de espera antes de avisar al cliente</label><input id="g-esp" type="number" min="1" max="72"><p class="hint">Pasado ese tiempo sin chapeador, el cliente ve que pruebe otro momento u otro día.</p></div>
+        <div class="f"><label for="g-pag">Minutos para pagar la comisión</label><input id="g-pag" type="number" min="0" max="1440"><p class="hint">Si el cliente no paga a tiempo, el pedido se cancela y se libera la hora del socio. Con 0 no hay límite.</p></div>
+        <div class="f"><label>Rendimiento (m² por hora)</label>
+          <label class="sub" for="g-rb">Césped bajo</label><input id="g-rb" type="number" min="1">
+          <label class="sub" for="g-ra">Césped alto</label><input id="g-ra" type="number" min="1">
+          <label class="sub" for="g-rm">Maleza abundante</label><input id="g-rm" type="number" min="1">
+          <p class="hint">Sirve para calcular cuántas horas ocupa cada trabajo.</p></div>
+        <button class="btn" id="g-go" data-act="cfg-go">Guardar cobro</button><p class="hint" id="g-sum"></p>
+      </div>
+    </div>
+  </div>
+  <h2>Socios por aprobar</h2><div id="a-pend"></div>
+  <h2>Socios por zona</h2><div id="a-zon"></div>
+  <h2>Socios aprobados</h2><div id="a-ok"></div>
+</section>
+</main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="supabase.js"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
